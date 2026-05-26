@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI研修 カスタムカリキュラム ご提案</title>
+<style>
+  :root{
+    --ink:#1A1A1A; --ink-soft:#4A4A4A; --ink-faint:#8A8A8A;
+    --line:#E4E6EA; --line-soft:#EEF0F3;
+    --paper:#FFFFFF; --surface:#F8F9FC; --surface-2:#F2F4F8;
+    --a:#E0A83C; --a-soft:#FBF3E0;
+    --b:#5FA86B; --b-soft:#ECF5EE;
+    --c:#D96A6A; --c-soft:#FBEDED;
+    --radius:14px; --radius-s:9px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP","Meiryo",sans-serif;
+    background:#0E0F12;
+    color:var(--ink);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+
+  /* ===== ステージ ===== */
+  .stage{
+    position:fixed; inset:0;
+    display:grid; place-items:center;
+    padding:clamp(16px,3vw,44px);
+  }
+  .deck{
+    position:relative;
+    width:100%; max-width:1180px;
+    aspect-ratio:16/9.6;
+    max-height:100%;
+    background:var(--paper);
+    border-radius:18px;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.7);
+    overflow:hidden;
+  }
+
+  .slide{
+    position:absolute; inset:0;
+    padding:clamp(28px,4.4vw,58px) clamp(30px,5vw,64px);
+    display:flex; flex-direction:column;
+    opacity:0; visibility:hidden;
+    transform:translateY(14px);
+    transition:opacity .6s var(--ease), transform .6s var(--ease), visibility .6s;
+    overflow:auto;
+  }
+  .slide.active{ opacity:1; visibility:visible; transform:none; }
+
+  /* staggered reveal — 控えめに */
+  .slide.active .rise{ animation:rise .65s var(--ease) both; }
+  .slide.active .rise:nth-child(1){ animation-delay:.05s; }
+  .slide.active .rise:nth-child(2){ animation-delay:.13s; }
+  .slide.active .rise:nth-child(3){ animation-delay:.21s; }
+  .slide.active .rise:nth-child(4){ animation-delay:.29s; }
+  .slide.active .rise:nth-child(5){ animation-delay:.37s; }
+  @keyframes rise{ from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:none;} }
+
+  /* 共通：小見出し */
+  .kicker{
+    font-size:12px; letter-spacing:.26em; font-weight:700;
+    color:var(--ink-faint); margin-bottom:18px;
+  }
+  .darkbg{ background:var(--ink); color:#fff; }
+  .darkbg .kicker{ color:rgba(255,255,255,.5); }
+
+  /* ===== Slide 1: 表紙 ===== */
+  .cover{ justify-content:center; }
+  .cover .eyebrow{
+    font-size:13px; letter-spacing:.3em; color:rgba(255,255,255,.55);
+    font-weight:600; margin-bottom:26px;
+  }
+  .cover h1{
+    font-size:clamp(26px,4.1vw,44px); font-weight:800; line-height:1.32;
+    letter-spacing:-.01em;
+  }
+  .cover h1 .flowwords span{ white-space:nowrap; }
+  .cover h1 .arrow{ color:rgba(255,255,255,.4); margin:0 .25em; font-weight:400; }
+  .cover h1 .accent{
+    background:linear-gradient(transparent 60%, rgba(95,168,107,.5) 60%);
+    padding:0 3px;
+  }
+  .cover .lead{
+    margin-top:24px; font-size:clamp(13px,1.5vw,15.5px);
+    color:rgba(255,255,255,.72); max-width:720px; font-weight:400;
+  }
+  .cover .specs{ margin-top:34px; display:flex; flex-wrap:wrap; gap:10px; }
+  .spec{
+    font-size:13px; font-weight:600; padding:8px 16px; border-radius:999px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .spec svg{ width:14px; height:14px; opacity:.8; }
+  .spec.hot svg{ opacity:1; }
+  .spec.hot{ background:rgba(95,168,107,.22); border-color:rgba(95,168,107,.5); }
+  .spec b{ color:#fff; }
+
+  /* ===== Slide 2: フロー ===== */
+  .flowslide{ justify-content:center; }
+  .flowslide h2{ font-size:clamp(20px,2.6vw,28px); font-weight:800; margin-bottom:6px; }
+  .flowslide .h2sub{ font-size:13.5px; color:var(--ink-faint); margin-bottom:clamp(28px,4vw,46px); font-weight:600; }
+  .flowrow{ display:flex; align-items:stretch; gap:clamp(8px,1.4vw,18px); }
+  .fcol{
+    flex:1; border:1px solid var(--line); border-radius:var(--radius);
+    padding:clamp(18px,2.4vw,28px) clamp(14px,1.8vw,22px);
+    display:flex; flex-direction:column; gap:14px;
+    position:relative;
+  }
+  .fcol.b{ border-color:var(--b); box-shadow:0 0 0 4px var(--b-soft); }
+  .fcol .dot{
+    width:48px; height:48px; border-radius:50%; color:#fff;
+    display:grid; place-items:center; font-weight:800; font-size:19px;
+  }
+  .fcol.a .dot{ background:var(--a); }
+  .fcol.b .dot{ background:var(--b); }
+  .fcol.c .dot{ background:var(--c); }
+  .fcol .verb{ font-size:clamp(16px,2vw,21px); font-weight:800; }
+  .fcol .role{ font-size:12.5px; color:var(--ink-faint); font-weight:600; }
+  .fcol .vol{ margin-top:4px; }
+  .fcol .vol .bar{ height:7px; border-radius:99px; background:rgba(0,0,0,.07); overflow:hidden; }
+  .fcol .vol .bar i{ display:block; height:100%; border-radius:99px; }
+  .fcol.a .vol .bar i{ width:40%; background:var(--a); }
+  .fcol.b .vol .bar i{ width:100%; background:var(--b); }
+  .fcol.c .vol .bar i{ width:40%; background:var(--c); }
+  .fcol .vol span{ font-size:11.5px; font-weight:700; color:var(--ink-soft); display:block; margin-top:6px; }
+  .flowtag{
+    margin-top:clamp(26px,4vw,42px); text-align:center;
+  }
+  .flowtag b{ font-size:clamp(15px,1.9vw,19px); font-weight:800; }
+  .flowtag span{ display:block; font-size:12.5px; color:var(--ink-faint); margin-top:6px; font-weight:600; }
+
+  /* ===== Slide 3-5: コース詳細 ===== */
+  .course{ }
+  .course .chead{ display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+  .course .k{
+    width:40px; height:40px; border-radius:10px; color:#fff;
+    display:grid; place-items:center; font-size:20px; font-weight:800; flex-shrink:0;
+  }
+  .course.a .k{ background:var(--a); }
+  .course.b .k{ background:var(--b); }
+  .course.c .k{ background:var(--c); }
+  .course .ctag{ font-size:12.5px; font-weight:700; color:var(--ink-faint); letter-spacing:.04em; }
+  .course .verb-big{ font-size:clamp(22px,3vw,32px); font-weight:800; line-height:1.25; }
+  .course .verb-big small{ font-size:.5em; color:var(--ink-faint); font-weight:700; margin-left:.6em; }
+  .course .coursebadge{
+    display:inline-block; font-size:11.5px; font-weight:700; padding:4px 12px;
+    border-radius:999px; margin-top:10px;
+  }
+  .course.a .coursebadge{ background:var(--a-soft); color:#8a6a1e; }
+  .course.b .coursebadge{ background:var(--b-soft); color:#3c6e46; }
+  .course.c .coursebadge{ background:var(--c-soft); color:#9e4444; }
+
+  .course .aim{
+    font-size:13.5px; font-weight:700; background:var(--surface);
+    border-radius:var(--radius-s); padding:12px 16px; margin:16px 0 18px;
+    border-left:3px solid var(--line);
+  }
+  .course.a .aim{ border-left-color:var(--a); }
+  .course.b .aim{ border-left-color:var(--b); }
+  .course.c .aim{ border-left-color:var(--c); }
+  .course .aim em{ font-style:normal; color:var(--ink-faint); font-weight:600; }
+
+  .course .steps{ list-style:none; display:flex; flex-direction:column; gap:clamp(8px,1.1vw,12px); flex:1; }
+  .course .steps li{ display:grid; grid-template-columns:58px 1fr; gap:14px; align-items:start; }
+  .course .steps .t{ font-size:11px; font-weight:800; color:var(--ink-faint); padding-top:2px; white-space:nowrap; }
+  .course .steps .d b{ display:block; font-size:13.5px; font-weight:700; margin-bottom:1px; }
+  .course .steps .d span{ font-size:12px; color:var(--ink-soft); line-height:1.6; }
+
+  .course .closeline{
+    margin-top:16px; padding:12px 18px; border-radius:var(--radius-s);
+    font-size:14px; font-weight:800; color:#fff; text-align:center;
+  }
+  .course.a .closeline{ background:var(--a); }
+  .course.b .closeline{ background:var(--b); }
+  .course.c .closeline{ background:var(--c); }
+
+  /* ===== 詳細ページ（具体的に教えること） ===== */
+  .detail{ }
+  .detail .chead{ display:flex; align-items:center; gap:13px; margin-bottom:4px; }
+  .detail .k{
+    width:36px; height:36px; border-radius:9px; color:#fff;
+    display:grid; place-items:center; font-size:18px; font-weight:800; flex-shrink:0;
+  }
+  .detail.a .k{ background:var(--a); }
+  .detail.b .k{ background:var(--b); }
+  .detail.c .k{ background:var(--c); }
+  .detail .ctag{ font-size:12px; font-weight:700; color:var(--ink-faint); letter-spacing:.04em; }
+  .detail h2{ font-size:clamp(19px,2.5vw,26px); font-weight:800; line-height:1.25; margin-bottom:4px; }
+  .detail h2 small{ font-size:.52em; color:var(--ink-faint); font-weight:700; margin-left:.5em; }
+  .detail .lead{ font-size:12.5px; color:var(--ink-faint); font-weight:600; margin-bottom:clamp(16px,2.2vw,22px); }
+
+  .dgrid{
+    display:grid; gap:clamp(9px,1.2vw,13px); flex:1;
+    grid-template-columns:repeat(2,1fr);
+    align-content:start;
+  }
+  .dgrid.cols3{ grid-template-columns:repeat(3,1fr); }
+  .dcell{
+    border:1px solid var(--line); border-radius:var(--radius-s);
+    padding:clamp(12px,1.5vw,16px) clamp(13px,1.6vw,17px);
+    background:var(--paper);
+    display:flex; flex-direction:column; gap:5px;
+  }
+  .dcell .dtop{ display:flex; align-items:center; gap:8px; }
+  .dcell .ico{
+    width:26px; height:26px; border-radius:7px; flex-shrink:0;
+    display:grid; place-items:center;
+  }
+  .dcell .ico svg{ width:15px; height:15px; display:block; }
+  .detail.a .dcell .ico{ background:var(--a-soft); color:#a87d22; }
+  .detail.b .dcell .ico{ background:var(--b-soft); color:#3c6e46; }
+  .detail.c .dcell .ico{ background:var(--c-soft); color:#9e4444; }
+  .dcell .dttl{ font-size:13.5px; font-weight:800; }
+  .dcell .tool{
+    font-size:10.5px; font-weight:700; color:var(--ink-faint);
+    margin-left:auto; background:var(--surface); padding:2px 8px; border-radius:99px;
+    white-space:nowrap;
+  }
+  .dcell .ddesc{ font-size:12px; color:var(--ink-soft); line-height:1.58; }
+  .dcell .ddesc b{ font-weight:700; color:var(--ink); }
+  .detail .dnote{
+    margin-top:clamp(12px,1.6vw,16px); font-size:12px; font-weight:700;
+    color:#fff; text-align:center; padding:10px 16px; border-radius:var(--radius-s);
+  }
+  .detail.a .dnote{ background:var(--a); }
+  .detail.b .dnote{ background:var(--b); }
+  .detail.c .dnote{ background:var(--c); }
+
+  /* ===== Slide: 価格・まとめ ===== */
+  .summary{ justify-content:center; }
+  .summary h2{ font-size:clamp(20px,2.6vw,28px); font-weight:800; margin-bottom:30px; color:#fff; }
+  .summary .mini{
+    display:flex; gap:12px; margin-bottom:34px; flex-wrap:wrap;
+  }
+  .minicard{
+    flex:1; min-width:150px; padding:18px 20px; border-radius:var(--radius);
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  }
+  .minicard .mk{ font-weight:800; font-size:15px; color:#fff; display:flex; align-items:center; gap:8px; }
+  .minicard .mk .sq{ width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;color:#fff;}
+  .minicard.a .sq{background:var(--a);} .minicard.b .sq{background:var(--b);} .minicard.c .sq{background:var(--c);}
+  .minicard .mv{ font-size:12px; color:rgba(255,255,255,.6); margin-top:6px; }
+  .priceblock{
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:18px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    border-radius:var(--radius); padding:24px 30px;
+  }
+  .priceblock .pl b{ font-size:15px; font-weight:800; color:#fff; display:block; }
+  .priceblock .pl span{ font-size:12.5px; color:rgba(255,255,255,.6); }
+  .priceblock .pr{ text-align:right; }
+  .priceblock .pr .amt{ font-size:clamp(26px,3.4vw,34px); font-weight:800; color:#fff; }
+  .priceblock .pr .amt small{ font-size:14px; font-weight:600; color:rgba(255,255,255,.6); margin-left:4px; }
+  .priceblock .pr .note{ font-size:11.5px; color:rgba(255,255,255,.5); margin-top:2px; }
+  .summary .fine{ margin-top:22px; font-size:11.5px; color:rgba(255,255,255,.45); }
+
+  /* ===== ナビ ===== */
+  .nav{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:14px; z-index:20;
+  }
+  .nav button{
+    width:40px; height:40px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,.12); color:#fff; font-size:18px;
+    display:grid; place-items:center; transition:background .2s, opacity .2s;
+    backdrop-filter:blur(6px);
+  }
+  .nav button:hover{ background:rgba(255,255,255,.24); }
+  .nav button:disabled{ opacity:.28; cursor:default; }
+  .dots{ display:flex; gap:8px; }
+  .dots i{
+    width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.28);
+    cursor:pointer; transition:background .25s, transform .25s;
+  }
+  .dots i.on{ background:#fff; transform:scale(1.25); }
+  .pageno{
+    position:fixed; bottom:26px; right:30px; z-index:20;
+    font-size:12px; color:rgba(255,255,255,.5); font-weight:600; letter-spacing:.05em;
+  }
+  .brandmark{
+    position:fixed; bottom:26px; left:30px; z-index:20;
+    font-size:11px; color:rgba(255,255,255,.4); font-weight:700; letter-spacing:.05em;
+  }
+  .hint{
+    position:fixed; top:24px; left:50%; transform:translateX(-50%); z-index:20;
+    font-size:11.5px; color:rgba(255,255,255,.4); letter-spacing:.08em;
+    transition:opacity .6s; pointer-events:none;
+  }
+  .hint.hide{ opacity:0; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="deck" id="deck">
+
+    <!-- 1. 表紙 -->
+    <section class="slide cover darkbg active">
+      <div class="eyebrow rise">CUSTOM CURRICULUM｜AI研修ご提案</div>
+      <h1 class="rise">
+        <span class="flowwords"><span>触る</span><span class="arrow">→</span><span>使う</span><span class="arrow">→</span><span>育てる</span></span><br>
+        <span class="accent">3時間でAIを「共に働く相手」に</span>
+      </h1>
+      <p class="lead rise">全4コースから3つを選び、ボリュームを再構成したカスタムカリキュラムです。最新のAIに触れ、Workspaceで日常業務に使い、最後に対話の仕方を学ぶ。一日で全体像がつかめる構成にしています。</p>
+      <div class="specs rise">
+        <span class="spec hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><b>最大3時間</b>／対面</span>
+        <span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>想定 <b>10名</b></span>
+        <span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><b>A + B + C</b> の再構成</span>
+        <span class="spec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 7h14M5 7l-2.5 5.5a3 3 0 0 0 5 0L5 7zM19 7l-2.5 5.5a3 3 0 0 0 5 0L19 7z"/></svg>比率 <b>0.5 + 1.0 + 0.5</b></span>
+      </div>
+    </section>
+
+    <!-- 2. フロー -->
+    <section class="slide flowslide">
+      <h2 class="rise">当日の流れ</h2>
+      <div class="h2sub rise">触る → 使う → 育てる の3ステップで進めます。</div>
+      <div class="flowrow rise">
+        <div class="fcol a">
+          <div class="dot">A</div>
+          <div class="verb">触る</div>
+          <div class="role">導入・約40分</div>
+          <div class="vol"><div class="bar"><i></i></div><span>ボリューム 0.5</span></div>
+        </div>
+        <div class="fcol b">
+          <div class="dot">B</div>
+          <div class="verb">使う</div>
+          <div class="role">実技中心・約85分</div>
+          <div class="vol"><div class="bar"><i></i></div><span>ボリューム 1.0</span></div>
+        </div>
+        <div class="fcol c">
+          <div class="dot">C</div>
+          <div class="verb">育てる</div>
+          <div class="role">対話・約40分</div>
+          <div class="vol"><div class="bar"><i></i></div><span>ボリューム 0.5</span></div>
+        </div>
+      </div>
+      <div class="flowtag rise">
+        <b>AIを「使うもの」から「共に働く相手」へ</b>
+        <span>＋休憩・質疑 約15分　／　合計 約180分</span>
+      </div>
+    </section>
+
+    <!-- 3. A -->
+    <section class="slide course a">
+      <div class="chead rise">
+        <div class="k">A</div>
+        <div class="ctag">AI-CAMP ワークショップ</div>
+      </div>
+      <div class="verb-big rise">触る <small>AIは、今この手で動かせる</small></div>
+      <div class="rise"><span class="coursebadge">全レイヤーの社員</span></div>
+      <div class="aim rise">ねらい：<em>AIが身近なものだと、実際に手を動かして感じてもらう。</em></div>
+      <ul class="steps rise">
+        <li><span class="t">〜10分</span><div class="d"><b>その場でアプリ実演</b><span>自然言語の指示だけで、講師がその場でアプリを立ち上げて見せます。コードを書かずに動くものができる様子を見ていただきます。</span></div></li>
+        <li><span class="t">〜20分</span><div class="d"><b>「あなたも作れる」ミニワーク</b><span>参加者ご自身が「こんなものが欲しい」を言葉にして、小さく動かしてみます。完成度は問いません。自分でも作れる、という手応えを持ち帰っていただきます。</span></div></li>
+        <li><span class="t">〜10分</span><div class="d"><b>Geminiでできることの全体像</b><span>「今見せたことは、すべてGeminiでできます」と全体像を整理します。NotebookLMもGeminiと連携できることに軽く触れ、次のBへつなげます。</span></div></li>
+      </ul>
+      <div class="closeline rise">AIはもう、日々の仕事に使える段階に来ています。</div>
+    </section>
+
+    <!-- 3b. A 詳細 -->
+    <section class="slide detail a">
+      <div class="chead rise">
+        <div class="k">A</div>
+        <div class="ctag">AI-CAMP ワークショップ｜具体的に教えること</div>
+      </div>
+      <h2 class="rise">触る <small>自分でも作れる、という手応えを持ち帰る</small></h2>
+      <div class="lead rise">完成度は問いません。手を動かして動くものができる、その体験を大切にします。</div>
+      <div class="dgrid rise">
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="dttl">即席アプリ実演</span><span class="tool">Gemini Canvas</span></div>
+          <div class="ddesc">「○○を入力したら△△を返すツールを作って」と<b>口頭の指示だけ</b>で、講師がその場で生成します。コードを書かずに動くものができる様子をご覧いただきます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="dttl">「あなたも作れる」</span><span class="tool">Gemini Canvas</span></div>
+          <div class="ddesc">各自「こんなものがあったら便利」を一文で書いてみます。<b>計算ツール・診断・ミニゲーム</b>など。隣同士で見せ合い、言葉が形になることを体感していただきます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span><span class="dttl">マルチモーダル体験</span><span class="tool">Gemini アプリ</span></div>
+          <div class="ddesc"><b>画像生成・画像の読み取り・音声や動画の文字起こし</b>を数分でご紹介します。テキスト以外にもできることの幅を知っていただきます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span><span class="dttl">できることの全体像</span><span class="tool">Gemini / NotebookLM</span></div>
+          <div class="ddesc">「今のはすべてGeminiでできます」と整理します。<b>NotebookLMもGeminiと連携できる</b>ことに軽く触れ、次のBへつなげます。</div>
+        </div>
+      </div>
+      <div class="dnote rise">ツールはGeminiにそろえているため、続くBの実務活用へそのままつながります。</div>
+    </section>
+
+    <!-- 4. B -->
+    <section class="slide course b">
+      <div class="chead rise">
+        <div class="k">B</div>
+        <div class="ctag">AI×ビジネス基礎スキル</div>
+      </div>
+      <div class="verb-big rise">使う <small>明日から業務で使えるようになる</small></div>
+      <div class="rise"><span class="coursebadge">実技中心・即戦力化（ボリューム 1.0）</span></div>
+      <div class="aim rise">ねらい：<em>build in Gemini（Workspace）を使って、日常業務での進め方を身につけていただく。</em></div>
+      <ul class="steps rise">
+        <li><span class="t">〜10分</span><div class="d"><b>業務の棚卸し・整理</b><span>メール・資料・リサーチ・議事録・表計算など、ご自身の業務から「AIに任せられる仕事」を洗い出します。</span></div></li>
+        <li><span class="t">〜20分</span><div class="d"><b>実技① 文章・コミュニケーション</b><span>メール下書き、リサーチ、レポート作成。基本の指示の型（CRAFT／Zero・Few-shot／コンテキスト提供）を手を動かしながら確認します。</span></div></li>
+        <li><span class="t">〜25分</span><div class="d"><b>実技② Workspace連携</b><span>build in Gemini でドキュメント・スプレッドシート・スライドの中でAIを動かします。いつものツールの中でAIが使える状態を体感していただきます。</span></div></li>
+        <li><span class="t">〜20分</span><div class="d"><b>実技③ 自分の業務に当てはめ</b><span>洗い出した業務をひとつ選び、その場でAIと進めてみます。<b>持ち帰れる成果物を1つ作ります。</b></span></div></li>
+        <li><span class="t">〜10分</span><div class="d"><b>共有・まとめ</b><span>数名に成果を共有していただき、「明日から使う」イメージを言葉にして終えます。</span></div></li>
+      </ul>
+      <div class="closeline rise">AIを特別な作業ではなく、毎日の仕事の一部として使えるようにします。</div>
+    </section>
+
+    <!-- 4b. B 詳細 -->
+    <section class="slide detail b">
+      <div class="chead rise">
+        <div class="k">B</div>
+        <div class="ctag">AI×ビジネス基礎スキル｜具体的に教えること</div>
+      </div>
+      <h2 class="rise">使う <small>Workspaceの中で、AIを実際に動かす</small></h2>
+      <div class="lead rise">いつものGmail・ドキュメント・スプレッドシート・スライドの中で Gemini を使い、各自が成果物を1つ持ち帰ります。</div>
+      <div class="dgrid cols3 rise">
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg></span><span class="dttl">メール</span><span class="tool">Gmail</span></div>
+          <div class="ddesc">要件を箇条書きで渡して<b>依頼文の下書きを生成</b>。「もっと簡潔に」「やわらかく」と<b>トーンを調整</b>します。返信内容の要約にも使います。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span><span class="dttl">資料作成</span><span class="tool">Docs / Slides</span></div>
+          <div class="ddesc">「この内容で構成案を」と依頼し、ドキュメントで<b>下書き・要約・校正</b>。スライドは<b>骨子から下書き</b>を作り、手直しする流れを確認します。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span class="dttl">リサーチ</span><span class="tool">Gemini</span></div>
+          <div class="ddesc">テーマを渡して<b>論点整理・比較表づくり</b>。「初心者向けに」「3行で」など<b>用途に応じた指示の出し方</b>を確認します。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="dttl">議事録</span><span class="tool">Docs</span></div>
+          <div class="ddesc">文字起こしのテキストを貼り、<b>決定事項・ToDo・論点に整理</b>。担当と期限を抜き出し、共有しやすい形にまとめます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="dttl">表計算</span><span class="tool">Sheets</span></div>
+          <div class="ddesc">「この集計をする関数は？」と<b>関数を提案してもらう</b>。データの<b>要約・分類・整形</b>を依頼し、表をその場で仕上げます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="dttl">自分の業務に当てはめ</span><span class="tool">当てはめワーク</span></div>
+          <div class="ddesc">洗い出した<b>ご自身の業務をひとつ選び</b>、その場でAIと進めます。「明日から使う」イメージを言葉にして終えます。</div>
+        </div>
+      </div>
+      <div class="dnote rise">基本の指示の型（CRAFT／Zero・Few-shot／コンテキスト提供）を、手を動かしながら身につけていただきます。</div>
+    </section>
+
+    <!-- 5. C -->
+    <section class="slide course c">
+      <div class="chead rise">
+        <div class="k">C</div>
+        <div class="ctag">AI活用 “メタスキル”</div>
+      </div>
+      <div class="verb-big rise">育てる <small>道具から、相棒へ</small></div>
+      <div class="rise"><span class="coursebadge">メンバー｜リーダー層</span></div>
+      <div class="aim rise">ねらい：<em>AIを道具としてだけでなく、対話を重ねて使う相手として捉えていただく。</em></div>
+      <ul class="steps rise">
+        <li><span class="t">〜10分</span><div class="d"><b>聞き方で結果が変わる</b><span>同じ依頼でも、聞き方によって返ってくるものが変わることを実演します。「指示」から「対話」へ視点を切り替えます。</span></div></li>
+        <li><span class="t">〜15分</span><div class="d"><b>プロンプトをAIに書いてもらう</b><span>「いいプロンプトを書いて」とAI自身に頼む方法を試します。自分で完璧に書かなくてよい、という気軽さを知っていただきます。</span></div></li>
+        <li><span class="t">〜10分</span><div class="d"><b>文脈を渡して対話する</b><span>背景や前提を伝えると応答が変わることを体験します。やりとりを重ねるほど噛み合っていく感覚をつかみます。</span></div></li>
+        <li><span class="t">〜5分</span><div class="d"><b>研修全体のまとめ</b><span>「触る・使う・育てる」を振り返り、AIを共に働く相手として捉える、というメッセージで締めくくります。</span></div></li>
+      </ul>
+      <div class="closeline rise">使いこなすことよりも、対話を重ねて関係を築くことを大切にします。</div>
+    </section>
+
+    <!-- 5b. C 詳細 -->
+    <section class="slide detail c">
+      <div class="chead rise">
+        <div class="k">C</div>
+        <div class="ctag">AI活用 “メタスキル”｜具体的に教えること</div>
+      </div>
+      <h2 class="rise">育てる <small>完璧なプロンプトより、続けられる対話</small></h2>
+      <div class="lead rise">自然な日本語のままできる対話のコツを体験し、AIを相手として捉える感覚を持ち帰ります。</div>
+      <div class="dgrid rise">
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="dttl">聞き方で結果が変わる</span><span class="tool">Gemini</span></div>
+          <div class="ddesc">同じ依頼を<b>雑な聞き方と丁寧な聞き方で投げ比べ</b>、返ってくるものの差を確認します。「指示」から「対話」へ視点を切り替えます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></svg></span><span class="dttl">プロンプトをAIに書いてもらう</span><span class="tool">メタプロンプト</span></div>
+          <div class="ddesc">「○○したいので、いいプロンプトを書いて」と<b>AI自身に頼みます</b>。完璧に書こうと気負わなくてよい、という気軽さを知っていただきます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.08V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6"/><path d="M14 3v5h5M16 16l2 2 4-4"/></svg></span><span class="dttl">文脈を渡して対話する</span><span class="tool">対話ワーク</span></div>
+          <div class="ddesc"><b>背景・前提・好みを伝える</b>と応答が変わることを体験します。やりとりを重ねるほど噛み合っていく感覚をつかみます。</div>
+        </div>
+        <div class="dcell">
+          <div class="dtop"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="dttl">相手として付き合う</span><span class="tool">まとめ</span></div>
+          <div class="ddesc">「触る・使う・育てる」を振り返ります。<b>AIを共に働く相手として捉える</b>、という考え方で研修全体を締めくくります。</div>
+        </div>
+      </div>
+      <div class="dnote rise">特別な記法は必要ありません。自然な日本語のまま、結果を安定させる進め方を身につけていただきます。</div>
+    </section>
+
+    <!-- 6. 価格・まとめ -->
+    <section class="slide summary darkbg">
+      <h2 class="rise">ご提案まとめ</h2>
+      <div class="mini rise">
+        <div class="minicard a"><div class="mk"><span class="sq">A</span>触る</div><div class="mv">導入／0.5・約40分</div></div>
+        <div class="minicard b"><div class="mk"><span class="sq">B</span>使う</div><div class="mv">実技中心／1.0・約85分</div></div>
+        <div class="minicard c"><div class="mk"><span class="sq">C</span>育てる</div><div class="mv">対話／0.5・約40分</div></div>
+      </div>
+      <div class="priceblock rise">
+        <div class="pl">
+          <b>10名・対面・3時間 / カスタム2コース構成</b>
+          <span>A（0.5）＋ B（1.0）＋ C（0.5）＝ 2コース分相当</span>
+        </div>
+        <div class="pr">
+          <div class="amt">¥500,000<small>／回（税別）</small></div>
+          <div class="note">10名以上実施プラン（2コース分）に準拠</div>
+        </div>
+      </div>
+      <p class="fine rise">※カリキュラムの時間配分・内容は当日の進行に応じて柔軟に調整いたします。</p>
+    </section>
+
+  </div>
+</div>
+
+<div class="hint" id="hint">← → キー・クリック・スワイプでめくれます</div>
+<div class="nav">
+  <button id="prev" aria-label="前へ">‹</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" aria-label="次へ">›</button>
+</div>
+<div class="brandmark">Copyright © TOKON All Rights Reserved.</div>
+<div class="pageno" id="pageno">1 / 9</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let cur = 0;
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const pageno  = document.getElementById('pageno');
+  const dotsWrap= document.getElementById('dots');
+  const hint    = document.getElementById('hint');
+
+  // dots
+  slides.forEach((_,i)=>{
+    const d=document.createElement('i');
+    d.addEventListener('click',()=>go(i));
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n){
+    cur = Math.max(0, Math.min(total-1, n));
+    slides.forEach((s,i)=>s.classList.toggle('active', i===cur));
+    dots.forEach((d,i)=>d.classList.toggle('on', i===cur));
+    pageno.textContent = `${cur+1} / ${total}`;
+    prevBtn.disabled = cur===0;
+    nextBtn.disabled = cur===total-1;
+  }
+  function next(){ go(cur+1); }
+  function prev(){ go(cur-1); }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // クリックで進む（ボタン/ドット以外）
+  document.querySelector('.stage').addEventListener('click',(e)=>{
+    if(e.target.closest('.nav')||e.target.closest('a')) return;
+    next();
+  });
+
+  // キー操作
+  window.addEventListener('keydown',(e)=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); next(); }
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); prev(); }
+    if(e.key==='Home'){ go(0); }
+    if(e.key==='End'){ go(total-1); }
+  });
+
+  // スワイプ
+  let sx=0, sy=0;
+  document.addEventListener('touchstart',(e)=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend',(e)=>{
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ dx<0 ? next() : prev(); }
+  }, {passive:true});
+
+  // ヒントを数秒で消す
+  setTimeout(()=>hint.classList.add('hide'), 3800);
+
+  go(0);
+</script>
+</body>
+</html>
