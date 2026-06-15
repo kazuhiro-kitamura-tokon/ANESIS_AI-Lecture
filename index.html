@@ -1089,12 +1089,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <p>分類・要約・タグ付け・抽出…関数1つで、表全体がAIと一緒に動き出します。</p>
   <div class="pb">
     <button class="copy" onclick="cp(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>COPY</button>
-<div class="pb-body">【Sheets で使う =AI() 関数の例】
+<div class="pb-body">【営業進捗シートで使う =AI() 関数の例】
 
-=AI("このテキストを3行で要約して", A2)
-=AI("ポジティブ／ネガティブ／中立で分類して", B2)
-=AI("この会社名から業界を推定して", C2)
-=AI("この英文を自然な日本語に翻訳して", D2)
+=AI("この会社名から業界を推定して", A2)
+=AI("この商談メモをポジティブ／ネガティブ／中立で分類して", J2)
+=AI("この商談メモを1行で要約して", J2)
+=AI("次のアクションの優先度を高・中・低で判定して", I2)
 
 → セルにこの関数を入れるだけで、列全体がAIで処理される</div>
   </div>
@@ -1124,10 +1124,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
       <div class="pb" style="margin-top:18px;">
         <button class="copy" onclick="cp(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>COPY</button>
 <div class="pb-body"><span class="ph">サイドパネルの入力欄に↓</span>
-月別の売上・原価・営業利益のP&Lダッシュボードを作ってください。
-12ヶ月分のダミーデータ付きで、
-スコアカード（総売上・粗利・純利益）と
-トレンドグラフ（折れ線＋棒グラフ）を含めてください。</div></div>
+このシートの営業進捗データからダッシュボードを作ってください。
+フェーズ別の件数と金額、担当者別のパイプライン、
+確度加重の売上予測を含めてください。</div></div>
   </div>
   </div>
 </div>
