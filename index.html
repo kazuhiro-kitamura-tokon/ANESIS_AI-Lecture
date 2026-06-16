@@ -92,6 +92,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .timer .lbl{color:var(--txd);font-weight:500;font-size:11px;letter-spacing:.05em;}
 .timer .val{color:var(--tx);font-variant-numeric:tabular-nums;}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.time-bar{position:fixed;top:3px;left:0;width:100%;height:4px;z-index:201;background:var(--gb);}
+.time-fill{height:100%;width:0;transition:width 1s linear;background:var(--ac3);border-radius:0 2px 2px 0;}
+.time-fill.warn{background:var(--amber);}
+.time-fill.over{background:var(--red);}
 
 /* ===== オーバービュー ===== */
 .ov-trigger{
@@ -613,10 +617,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
   <span class="dot"></span>
   <span class="lbl">SLIDE</span>
   <span class="val" id="tmv">0:00</span>
+  <span style="margin:0 6px;color:var(--line);">│</span>
+  <span class="lbl">TOTAL</span>
+  <span class="val" id="gtmv">0:00</span>
+  <span style="color:var(--txd);font-size:11px;"> / 3:00:00</span>
 </div>
 
 <!-- プログレス・ナビ -->
 <div class="prog" id="pr"></div>
+<div class="time-bar"><div class="time-fill" id="tfill"></div></div>
 <div class="snum" id="sn"></div>
 <div class="nhint">← → キーでスライド操作　／　Oキーで全体表示</div>
 
@@ -639,7 +648,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 <div class="dk" id="dk">
 
 <!-- ================= 0. TITLE ================= -->
-<div class="sl on center" data-title="表紙" data-section="導入">
+<div class="sl on center" data-title="表紙" data-section="導入" data-min="1">
   <div class="bgdeco" style="top:-280px;right:-220px;"></div>
   <div class="bgdeco g" style="bottom:-260px;left:-180px;"></div>
   <p class="sub">アネシス株式会社</p>
@@ -649,7 +658,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- ================= 1. 当日の流れ ================= -->
-<div class="sl center" data-title="当日の流れ" data-section="導入">
+<div class="sl center" data-title="当日の流れ" data-section="導入" data-min="2">
   <p class="sub">AGENDA｜180分の構成</p>
   <h2>触る → 使う → 育てる</h2>
   <p>3つのパートで、AIへの距離を一気に縮めます。</p>
@@ -679,7 +688,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 <!-- ================= A. 触る ================= -->
 
 <!-- A0. PART A ヒーロー -->
-<div class="sl center hero" data-title="A｜触る" data-section="A">
+<div class="sl center hero" data-title="A｜触る" data-section="A" data-min="1">
   <div class="bgdeco" style="top:-300px;left:50%;transform:translateX(-50%);"></div>
   <div class="pl">PART A</div>
   <h1 class="hu">まず、<span class="ac">触ってみる</span>。</h1>
@@ -687,7 +696,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- A1. Demo 1：タスク付きタイマーアプリ -->
-<div class="sl center" data-title="Demo 1：タスク付きタイマー" data-section="A">
+<div class="sl center" data-title="Demo 1：タスク付きタイマー" data-section="A" data-min="3">
   <div class="db">LIVE DEMO 1</div>
   <h2>タスク付きタイマー</h2>
   <p>Gemini Canvasに話しかけるだけで、業務に使えるタイマーアプリが数十秒で完成します。</p>
@@ -703,7 +712,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- A2. Demo 2：猫API連携 -->
-<div class="sl center" data-title="Demo 2：癒し猫画像" data-section="A">
+<div class="sl center" data-title="Demo 2：癒し猫画像" data-section="A" data-min="3">
   <div class="db">LIVE DEMO 2</div>
   <h2>癒し猫画像</h2>
   <p>ボタンを押すたびにランダムな猫が現れるアプリ。AIが作ったものが、ネットの向こうのサービスと連携します。</p>
@@ -719,7 +728,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- A3. Demo 3：弾幕シューティング -->
-<div class="sl center" data-title="Demo 3：超リアルシューター" data-section="A">
+<div class="sl center" data-title="Demo 3：超リアルシューター" data-section="A" data-min="4">
   <div class="db">LIVE DEMO 3</div>
   <h2>超リアルシューター</h2>
   <p>縦スクロール、弾幕、当たり判定、スコア——リアルなシューティングゲームが、話しかけるだけで完成します。</p>
@@ -736,7 +745,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- A4. あなたも作れる -->
-<div class="sl" data-title="ワーク：あなたも作れる" data-section="A">
+<div class="sl" data-title="ワーク：あなたも作れる" data-section="A" data-min="12">
   <div class="pgb">HANDS-ON</div>
   <h2>実際に作ってみましょう</h2>
   <p>「あったら楽しい」を思いつく限り言葉にして、そのままGeminiに投げてみてください。</p>
@@ -748,7 +757,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- A5. Geminiでできることの全体像 -->
-<div class="sl center" data-title="Geminiでできることの全体像" data-section="A">
+<div class="sl center" data-title="Geminiでできることの全体像" data-section="A" data-min="4">
   <h2>いま見せたこと、<span class="ac">全部Geminiでできます</span>。</h2>
   <p>Geminiは「文章を書く」だけじゃありません。マルチモーダルに、ここまでできます。</p>
   <div class="logo-grid">
@@ -767,7 +776,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- A-Search. 検索 vs AI（NAKAMURA流用・Aに移動） -->
-<div class="sl" data-title="検索 vs AI" data-section="A">
+<div class="sl" data-title="検索 vs AI" data-section="A" data-min="3">
   <h2>Google検索とAIは<span class="ac">根本的に違う</span></h2>
   <p>検索は「探す」。AIは「考えて答える」。この違いを知るだけで、使い方が変わります。</p>
   <div class="row" style="max-width:1200px;gap:12px;margin-top:28px;">
@@ -794,7 +803,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- A6. 5種類のAI（NAKAMURA流用） -->
-<div class="sl" data-title="主要なAIは5種類" data-section="A">
+<div class="sl" data-title="主要なAIは5種類" data-section="A" data-min="2">
   <h2>主要なAIは<span class="ac">5種類</span></h2>
   <p>全部覚える必要はありません。まずは1つ使えれば十分。今日はGeminiを中心に触ります。</p>
   <div class="logo-grid">
@@ -815,7 +824,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 <!-- ================= B. 使う ================= -->
 
 <!-- B0. PART B ヒーロー -->
-<div class="sl center hero" data-title="B｜使う" data-section="B">
+<div class="sl center hero" data-title="B｜使う" data-section="B" data-min="1">
   <div class="bgdeco" style="top:-300px;left:50%;transform:translateX(-50%);"></div>
   <div class="pl">PART B</div>
   <h1 class="hu">いつもの仕事の中に、<span class="ac">AIを置く</span>。</h1>
@@ -826,7 +835,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- B2. Workspace × AI マトリクス -->
-<div class="sl center" data-title="Workspace × AI マトリクス" data-section="B" style="padding-top:60px;padding-bottom:80px;">
+<div class="sl center" data-title="Workspace × AI マトリクス" data-section="B" style="padding-top:60px;padding-bottom:80px;" data-min="5">
   <p class="sub">WORKSPACE × AI MATRIX｜2026.06時点</p>
   <h2><span class="ac">全アプリにAIがいる</span>——だから日常業務の8割が変わる。</h2>
 
@@ -959,7 +968,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- B2b. 今日の実技 -->
-<div class="sl center" data-title="今日の実技" data-section="B">
+<div class="sl center" data-title="今日の実技" data-section="B" data-min="3">
   <p class="sub">TODAY'S HANDS-ON</p>
   <h2>この中から、<span class="ac">6つを実技</span>します。</h2>
   <div class="mx-grid" style="margin-top:24px;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;font-size:calc(1.15rem*var(--s));">
@@ -1039,7 +1048,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- B3. Gmail下書き -->
-<div class="sl" data-title="Gmail：下書き・トーン調整" data-section="B">
+<div class="sl" data-title="Gmail：下書き・トーン調整" data-section="B" data-min="10">
   <div class="tracker"><div class="tk cur"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div></div>
   <div class="tracker-label"><span class="cur">Gmail</span><span>Cal②</span><span>Sheets③</span><span>Sheets④</span><span>NLM⑤</span><span>Slides⑥</span><span>Gems⑦</span></div>
   <div class="pgb">実技 ①｜Gmail</div>
@@ -1059,7 +1068,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- B4. Calendar：スケジュール連携 -->
-<div class="sl" data-title="Calendar：スケジュール連携" data-section="B">
+<div class="sl" data-title="Calendar：スケジュール連携" data-section="B" data-min="10">
   <div class="tracker"><div class="tk done"></div><div class="tk cur"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div></div>
   <div class="tracker-label"><span class="done">Gmail</span><span class="cur">Cal②</span><span>Sheets③</span><span>Sheets④</span><span>NLM⑤</span><span>Slides⑥</span><span>Gems⑦</span></div>
   <div class="pgb">実技 ②｜Gemini App × Calendar</div>
@@ -1081,7 +1090,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- B5. Sheets：AI関数 -->
-<div class="sl" data-title="Sheets：AI関数" data-section="B">
+<div class="sl" data-title="Sheets：AI関数" data-section="B" data-min="10">
   <div class="tracker"><div class="tk done"></div><div class="tk done"></div><div class="tk cur"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div></div>
   <div class="tracker-label"><span class="done">Gmail</span><span class="done">Cal②</span><span class="cur">Sheets③</span><span>Sheets④</span><span>NLM⑤</span><span>Slides⑥</span><span>Gems⑦</span></div>
   <div class="pgb">実技 ③｜Sheets</div>
@@ -1101,7 +1110,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- B6. Sheets：End-to-end作成 -->
-<div class="sl" data-title="Sheets：End-to-end作成" data-section="B">
+<div class="sl" data-title="Sheets：End-to-end作成" data-section="B" data-min="12">
   <div class="tracker"><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk cur"></div><div class="tk"></div><div class="tk"></div><div class="tk"></div></div>
   <div class="tracker-label"><span class="done">Gmail</span><span class="done">Cal②</span><span class="done">Sheets③</span><span class="cur">Sheets④</span><span>NLM⑤</span><span>Slides⑥</span><span>Gems⑦</span></div>
   <div class="pgb">実技 ④｜Sheets</div>
@@ -1132,7 +1141,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- B7. NotebookLM 3点ストーリー -->
-<div class="sl" data-title="NotebookLM 3点ストーリー" data-section="B">
+<div class="sl" data-title="NotebookLM 3点ストーリー" data-section="B" data-min="12">
   <div class="tracker"><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk cur"></div><div class="tk"></div><div class="tk"></div></div>
   <div class="tracker-label"><span class="done">Gmail</span><span class="done">Cal②</span><span class="done">Sheets③</span><span class="done">Sheets④</span><span class="cur">NLM⑤</span><span>Slides⑥</span><span>Gems⑦</span></div>
   <div class="pgb">実技 ⑤｜NotebookLM</div>
@@ -1151,7 +1160,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- B8. Meet議事録 → サマリスライド -->
-<div class="sl" data-title="議事録 → サマリスライド" data-section="B">
+<div class="sl" data-title="議事録 → サマリスライド" data-section="B" data-min="12">
   <div class="tracker"><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk cur"></div><div class="tk"></div></div>
   <div class="tracker-label"><span class="done">Gmail</span><span class="done">Cal②</span><span class="done">Sheets③</span><span class="done">Sheets④</span><span class="done">NLM⑤</span><span class="cur">Slides⑥</span><span>Gems⑦</span></div>
   <div class="pgb">実技 ⑥｜Meet × Gemini × Slides</div>
@@ -1181,7 +1190,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- B9. Gems：自分専用AIを作る -->
-<div class="sl" data-title="Gems：自分専用AIを作る" data-section="B">
+<div class="sl" data-title="Gems：自分専用AIを作る" data-section="B" data-min="10">
   <div class="tracker"><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk done"></div><div class="tk cur"></div></div>
   <div class="tracker-label"><span class="done">Gmail</span><span class="done">Cal②</span><span class="done">Sheets③</span><span class="done">Sheets④</span><span class="done">NLM⑤</span><span class="done">Slides⑥</span><span class="cur">Gems⑦</span></div>
   <div class="pgb">実技 ⑦｜Gemini App</div>
@@ -1207,7 +1216,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- B12. B締め -->
-<div class="sl center hero" data-title="B締め" data-section="B">
+<div class="sl center hero" data-title="B締め" data-section="B" data-min="1">
   <div class="bgdeco g" style="bottom:-200px;right:-100px;"></div>
   <h1 class="hu">AIは、<span class="ac">日々の仕事の中に</span>いる。</h1>
   <p style="margin-top:24px;">特別な作業じゃなく、毎日のWorkspaceの中で動く。これが「使う」の姿です。</p>
@@ -1217,7 +1226,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 <!-- ================= C. 育てる ================= -->
 
 <!-- C0. PART C ヒーロー -->
-<div class="sl center hero" data-title="C｜育てる" data-section="C">
+<div class="sl center hero" data-title="C｜育てる" data-section="C" data-min="1">
   <div class="bgdeco g" style="top:-300px;left:50%;transform:translateX(-50%);"></div>
   <div class="pl g">PART C</div>
   <h1 class="hu">道具から、<span class="ac3">相棒</span>へ。</h1>
@@ -1226,7 +1235,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C1. 命令型 vs 対話型（NAKAMURA流用） -->
-<div class="sl" data-title="命令型 vs 対話型" data-section="C">
+<div class="sl" data-title="命令型 vs 対話型" data-section="C" data-min="2">
   <h2>AIへの話しかけ方は<span class="ac">2種類</span>ある</h2>
   <p>「命令する」のと「対話する」のでは、返ってくるものが変わります。</p>
   <div class="cmp">
@@ -1249,7 +1258,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- C2. 話す人で変わる -->
-<div class="sl" data-title="話す人によってAIは変わる" data-section="C">
+<div class="sl" data-title="話す人によってAIは変わる" data-section="C" data-min="2">
   <h2>同じAIでも、<span class="ac">話す人</span>によって変わる</h2>
   <p style="margin-top:14px;">まったく同じAIに、同じテーマで質問しても——<br>話す人の<span class="b">知識量・伝え方・文脈の渡し方</span>で、結果はまるで違います。</p>
   <div class="row" style="max-width:1100px;gap:14px;margin-top:24px;">
@@ -1275,7 +1284,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C2b. なぜ変わる？ — 記憶のしくみ -->
-<div class="sl" data-title="AIの記憶のしくみ" data-section="C">
+<div class="sl" data-title="AIの記憶のしくみ" data-section="C" data-min="2">
   <h2>なぜ変わる？ — AIの<span class="ac">記憶</span>のしくみ</h2>
   <p>AIは「会話の流れ」を読んで、あなたのレベルに合わせます。<br>でも記憶には<span class="b">3つの層</span>があります。</p>
   <div class="row" style="max-width:1100px;gap:12px;margin-top:20px;align-items:stretch;">
@@ -1313,7 +1322,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C-Bridge. より良いプロンプト -->
-<div class="sl" data-title="より良いプロンプト" data-section="C">
+<div class="sl" data-title="より良いプロンプト" data-section="C" data-min="2">
   <h2>より良い<span class="ac">プロンプト</span></h2>
   <p>人間に仕事を頼む時と同じです。入社したばかりの社員に<br>「クライアント向けの資料を、いい感じに作っといて」とは言いませんよね。</p>
   <div class="row" style="max-width:1100px;gap:14px;margin-top:24px;">
@@ -1335,7 +1344,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C5. プロンプトの5要素 -->
-<div class="sl" data-title="プロンプトの5要素" data-section="C">
+<div class="sl" data-title="プロンプトの5要素" data-section="C" data-min="3">
   <h2>プロンプトの<span class="ac">5要素</span></h2>
   <p>人間に仕事を頼む時と同じ。背景・目的・条件を伝えると良い結果が出ます。</p>
   <div class="row" style="max-width:1100px;gap:8px;margin-top:20px;">
@@ -1365,7 +1374,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C6. プロンプト型（4フレームワーク） -->
-<div class="sl" data-title="プロンプト型" data-section="C">
+<div class="sl" data-title="プロンプト型" data-section="C" data-min="2">
   <h2>世界で使われている<span class="ac">プロンプト型</span></h2>
   <p>「5要素」と同じ考え方が、世界中でフレームワーク化されています。</p>
   <div class="fw-grid">
@@ -1416,7 +1425,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- C-Mirror. プロンプト＝鏡 -->
-<div class="sl" data-title="プロンプト＝鏡" data-section="C">
+<div class="sl" data-title="プロンプト＝鏡" data-section="C" data-min="1">
   <h2>…というか、<span class="ac">覚えなくていいです</span></h2>
   <p>なぜなら、プロンプトという「型」は<span class="b">AIの可能性を狭めている</span>からです。</p>
   <div class="qb" style="margin-top:24px;max-width:900px;">
@@ -1428,7 +1437,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- C7. メタプロンプト -->
-<div class="sl" data-title="メタプロンプト" data-section="C">
+<div class="sl" data-title="メタプロンプト" data-section="C" data-min="3">
   <h2>分解できない時は、AIに聞く — <span class="ac">メタプロンプト</span></h2>
   <p>「何をどう頼めばいいかわからない」→ <span class="b">その悩み自体をAIに相談する</span>。</p>
   <div class="pb">
@@ -1452,7 +1461,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C8. コンテキストウィンドウ＝机の比喩（NAKAMURA流用） -->
-<div class="sl" data-title="コンテキストウィンドウ＝机の比喩" data-section="C">
+<div class="sl" data-title="コンテキストウィンドウ＝机の比喩" data-section="C" data-min="2">
   <h2>AIの頭の中は、<span class="ac">1つの机</span></h2>
   <p>AIが一度に扱える情報量には限りがあります。それが「コンテキストウィンドウ」。散らかった机と、整理された机。どちらで仕事したいですか？</p>
   <div class="cmp">
@@ -1475,7 +1484,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C10. 怒らない（NAKAMURA流用） -->
-<div class="sl" data-title="AIに怒らない" data-section="C">
+<div class="sl" data-title="AIに怒らない" data-section="C" data-min="2">
   <h2>AIに<span class="ac">怒らない</span></h2>
   <p>思った通りの結果が出ないとき、つい「違う！」と打ちたくなりますが…</p>
   <div class="cmp">
@@ -1496,7 +1505,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- C-Work1. 業務棚卸し（Bから移動） -->
-<div class="sl" data-title="業務棚卸し＋実践ワーク" data-section="C">
+<div class="sl" data-title="業務棚卸し＋実践ワーク" data-section="C" data-min="15">
   <div class="pgb">HANDS-ON</div>
   <h2><span class="ac3">AIに渡せる仕事</span>を書き出して、<span class="ac3">丸ごと渡してみる</span>。</h2>
   <p>普段の業務を洗い出し → その中から1つ選んで、AIにそのまま相談します。ツール操作ではなく、<b>「考えてもらう」体験</b>がゴールです。</p>
@@ -1518,13 +1527,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- C-Sec0. セキュリティ導入 -->
-<div class="sl center hero" data-title="注意事項" data-section="C">
+<div class="sl center hero" data-title="注意事項" data-section="C" data-min="1">
   <div class="pl" style="background:rgba(239,68,68,.08);color:var(--red);">注意事項</div>
   <h1 class="hu">AI活用時の注意点<br><span class="ac">やっていいこと、悪いこと</span></h1>
 </div>
 
 <!-- C-Sec1. やってはいけないこと -->
-<div class="sl" data-title="やってはいけないこと" data-section="C">
+<div class="sl" data-title="やってはいけないこと" data-section="C" data-min="2">
   <h2>AIを使う上で<span class="ac">やってはいけないこと</span></h2>
   <div class="row" style="max-width:1100px;gap:12px;margin-top:20px;">
     <div class="card" style="flex:1;border-top:3px solid var(--red);text-align:left;padding:20px;">
@@ -1575,7 +1584,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C-Sec2. シャドウAIとデータの行き先 -->
-<div class="sl" data-title="シャドウAIとデータ" data-section="C">
+<div class="sl" data-title="シャドウAIとデータ" data-section="C" data-min="2">
   <h2>「<span class="ac">シャドウAI</span>」と、データの行き先</h2>
   <p>あなた個人のAI、<span class="b" style="color:var(--ac);">仕事で使っていませんか？</span></p>
   <div class="row" style="max-width:1100px;gap:12px;margin-top:20px;">
@@ -1613,7 +1622,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 
 <!-- C5. AIとの付き合い方の基本 -->
-<div class="sl" data-title="付き合い方の基本" data-section="C">
+<div class="sl" data-title="付き合い方の基本" data-section="C" data-min="2">
   <h2><span class="ac3">使いこなす</span>より、<span class="ac3">仲良くなる</span>。</h2>
   <p>完璧なプロンプトより、続けられる対話。研修全体のメッセージはここに集約されます。</p>
   <div class="row" style="margin-top:24px;">
@@ -1647,7 +1656,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 <!-- ================= 閉じ ================= -->
 
 <!-- E1. 明日からの1歩 -->
-<div class="sl" data-title="明日からの1歩" data-section="閉じ">
+<div class="sl" data-title="明日からの1歩" data-section="閉じ" data-min="1">
   <p class="sub">TAKE ONE STEP</p>
   <h2>明日、<span class="ac">1つだけ</span>やってみてください。</h2>
   <p>今日触れた中から、自分の業務に一番近そうな1つ。それを明日、本物の業務でやってみる。</p>
@@ -1657,14 +1666,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <!-- C6. 締めメッセージ -->
-<div class="sl center hero" data-title="締めメッセージ" data-section="閉じ">
+<div class="sl center hero" data-title="締めメッセージ" data-section="閉じ" data-min="1">
   <div class="bgdeco" style="top:-200px;left:50%;transform:translateX(-50%);"></div>
   <h1 class="hu">AIは、話しかけた人の<span class="ac">ところにだけ</span>来てくれる。</h1>
   <p style="margin-top:24px;">この後、もう一度。明日も、明後日も。話しかけ続けてください。</p>
 </div>
 
 <!-- E2. THANK YOU -->
-<div class="sl center hero" data-title="ありがとうございました" data-section="閉じ">
+<div class="sl center hero" data-title="ありがとうございました" data-section="閉じ" data-min="1">
   <div class="bgdeco" style="top:-280px;right:-220px;"></div>
   <div class="bgdeco g" style="bottom:-260px;left:-180px;"></div>
   <p class="sub">THANK YOU</p>
@@ -1682,8 +1691,13 @@ const SN = document.getElementById('sn');
 const PR = document.getElementById('pr');
 const TMV = document.getElementById('tmv');
 const TM = document.getElementById('tm');
+const GTMV = document.getElementById('gtmv');
+const TFILL = document.getElementById('tfill');
+const TOTAL_MIN = 180;
 let c = 0;
 let t0 = Date.now();
+const globalT0 = Date.now();
+let slideMin = parseInt(S[0].dataset.min||'5');
 
 function go(n){
   S[c].classList.remove('on');
@@ -1692,6 +1706,7 @@ function go(n){
   SN.textContent = String(c+1).padStart(2,'0') + ' / ' + String(S.length).padStart(2,'0');
   PR.style.width = ((c+1)/S.length*100) + '%';
   t0 = Date.now();
+  slideMin = parseInt(S[c].dataset.min||'5');
   TM.classList.remove('warn','over');
   renderOv();
   renderCarousel();
@@ -1712,15 +1727,31 @@ document.addEventListener('touchend', e=>{
   if(Math.abs(d)>50){d>0 ? go(c+1) : go(c-1);}
 });
 
-/* ================= タイマー（スライドごとの経過） ================= */
+/* ================= タイマー（スライドごと＋合計） ================= */
 setInterval(()=>{
+  /* スライドごとの経過 */
   const sec = Math.floor((Date.now()-t0)/1000);
   const m = Math.floor(sec/60);
   const s = sec%60;
-  TMV.textContent = `${m}:${String(s).padStart(2,'0')}`;
-  /* 5分超で警告、10分超でオーバー */
-  if(sec>=600){TM.classList.add('over');}
-  else if(sec>=300){TM.classList.add('warn');}
+  const target = slideMin * 60;
+  TMV.textContent = `${m}:${String(s).padStart(2,'0')} / ${slideMin}:00`;
+  if(sec >= target * 1.5){TM.classList.add('over');TM.classList.remove('warn');}
+  else if(sec >= target){TM.classList.add('warn');TM.classList.remove('over');}
+  else{TM.classList.remove('warn','over');}
+
+  /* 合計経過時間 */
+  const gsec = Math.floor((Date.now()-globalT0)/1000);
+  const gh = Math.floor(gsec/3600);
+  const gm = Math.floor((gsec%3600)/60);
+  const gs = gsec%60;
+  GTMV.textContent = `${gh}:${String(gm).padStart(2,'0')}:${String(gs).padStart(2,'0')}`;
+
+  /* 時間バー */
+  const pct = Math.min(gsec / (TOTAL_MIN * 60) * 100, 105);
+  TFILL.style.width = pct + '%';
+  if(pct>=100){TFILL.className='time-fill over';}
+  else if(pct>=85){TFILL.className='time-fill warn';}
+  else{TFILL.className='time-fill';}
 },500);
 
 /* ================= テーマ・フォントサイズ ================= */
